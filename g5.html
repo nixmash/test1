@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>Cummins CPCB IV Kitting Photo Verification</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Roboto&display=swap" rel="stylesheet"/>
+
+  <script src="https://unpkg.com/@ericblade/quagga2/dist/quagga.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+    }
+    h1, h2, h3 {
+      font-family: 'Montserrat', sans-serif;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background-color: #dc2626;
+      border-radius: 10px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.3s ease forwards;
+    }
+    .part-image {
+      transition: transform 0.2s;
+    }
+    .part-image:hover {
+      transform: scale(1.05);
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 100;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+    }
+    .modal-content {
+      margin: auto;
+      display: block;
+      max-width: 90%;
+      max-height: 90%;
+    }
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 35px;
+      color: #fff;
+      font-size: 40px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    /* Compact calendar styles */
+    .compact-calendar {
+      font-size: 0.75rem;
+    }
+    .compact-calendar-day {
+      padding: 0.1rem;
+      min-height: 1.5rem;
+      position: relative;
+      cursor: pointer; /* clickable days */
+    }
+    .compact-calendar-day.has-jobs {
+      background-color: #fee2e2;
+    }
+    .compact-calendar-day.selected-date {
+      border: 1px solid #dc2626;
+      border-radius: 4px;
+    }
+    .compact-calendar-day-number {
+      font-size: 0.65rem;
+    }
+    .compact-calendar-job-count {
+      position: absolute;
+      top: 0;
+      right: 0;
+      font-size: 0.5rem;
+      line-height: 1;
+      background-color: #dc2626;
+      color: white;
+      border-radius: 50%;
+      width: 0.9rem;
+      height: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .compact-day-header {
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    /* Job type color coding */
+    .job-type-CHITRA {
+      border-left: 4px solid #10b981 !important; /* Green */
+    }
+    .job-type-SWATI {
+      border-left: 4px solid #f59e0b !important; /* Yellow */
+    }
+    .job-type-VISHAKHA {
+      border-left: 4px solid #3b82f6 !important; /* Blue */
+    }
+    /* Admin modal */
+    .admin-modal {
+      display: none;
+      position: fixed;
+      z-index: 100;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+    .admin-modal-content {
+      background-color: #fefefe;
+      margin: 15% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+      max-width: 600px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+  <div class="flex-grow flex flex-col max-w-5xl mx-auto p-4 sm:p-6 md:p-8" id="app">
+    <header class="flex flex-col items-center mb-8 select-none relative">
+      <img alt="Cummins logo" class="w-32 h-32 object-contain" src="https://storage.googleapis.com/a1aa/image/0564a61d-a61b-474a-c8ff-f7ae11dba2eb.jpg"/>
+      <h1 class="text-5xl font-extrabold text-red-600 mt-4">Cummins</h1>
+      <h2 class="text-xl text-gray-700 mt-1 font-semibold">CPCB IV KITTING PHOTO VERIFICATION</h2>
+      
+      <div class="absolute right-0 top-0">
+        <div class="relative inline-block">
+          <button id="admin-menu-btn" class="p-2 text-gray-600 hover:text-red-600">
+            <i class="fas fa-ellipsis-v"></i>
+          </button>
+          <div id="admin-menu" class="hidden absolute right-0 bg-white shadow-lg rounded-md p-2 z-10 w-48 border">
+            <button class="admin-option w-full text-left p-2 hover:bg-red-50 rounded" data-action="admin-login">
+              <i class="fas fa-lock mr-2"></i> Admin Login
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="flex justify-center space-x-8 mb-8 border-b border-gray-300">
+      <button id="tab-new-job" class="pb-3 text-red-600 border-b-4 border-red-600 font-semibold">
+        Create New Job
+      </button>
+      <button id="tab-job-details" class="pb-3 text-gray-600 hover:text-red-600 border-b-4 border-transparent font-semibold">
+        Job Details
+      </button>
+    </nav>
+
+    <main class="flex-grow overflow-auto" id="main-content"></main>
+  </div>
+
+  <footer class="bg-red-600 text-white text-center py-3 select-none">
+    © 2025 Cummins CPCB IV Kitting Photo Verification CamBot
+  </footer>
+
+  <div id="image-modal" class="modal">
+    <span class="close-modal">&times;</span>
+    <img class="modal-content" id="modal-image">
+  </div>
+
+  <div id="admin-modal" class="admin-modal">
+    <div class="admin-modal-content">
+      <span class="close-admin-modal absolute top-2 right-4 text-gray-500 hover:text-red-600 cursor-pointer text-2xl">&times;</span>
+      <div id="admin-login-section">
+        <h3 class="text-xl font-semibold text-red-600 mb-4">Admin Login</h3>
+        <div class="mb-4">
+          <label class="block text-gray-700 mb-2">Password</label>
+          <input type="password" id="admin-password" class="w-full border border-gray-300 rounded-md p-2" placeholder="Enter admin password">
+        </div>
+        <button id="admin-login-btn" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-md">
+          Login
+        </button>
+      </div>
+      
+      <div id="admin-settings-section" class="hidden">
+        <h3 class="text-xl font-semibold text-red-600 mb-4">Admin Settings</h3>
+        
+        <div class="mb-6">
+          <h4 class="font-semibold mb-2">Add New Model</h4>
+          <div class="flex gap-2">
+            <input type="text" id="new-model-name" class="flex-1 border border-gray-300 rounded-md p-2" placeholder="Model name">
+            <button id="add-model-btn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-md">
+              Add Model
+            </button>
+          </div>
+        </div>
+        
+        <div class="mb-6">
+          <h4 class="font-semibold mb-2">Delete Model</h4>
+          <div class="flex gap-2">
+            <select id="model-to-delete" class="flex-1 border border-gray-300 rounded-md p-2">
+              <option value="" disabled selected>Select model to delete</option>
+            </select>
+            <button id="delete-model-btn" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-md">
+              Delete
+            </button>
+          </div>
+        </div>
+        
+        <div class="mb-6">
+          <h4 class="font-semibold mb-2">Add MSO to Model</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+            <select id="model-for-mso" class="border border-gray-300 rounded-md p-2">
+              <option value="" disabled selected>Select model</option>
+            </select>
+            <input type="text" id="new-mso-number" class="border border-gray-300 rounded-md p-2" placeholder="MSO number">
+            <button id="add-mso-btn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-md">
+              Add MSO
+            </button>
+          </div>
+        </div>
+        
+        <div class="mb-6">
+          <h4 class="font-semibold mb-2">Delete MSO</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <select id="model-for-mso-delete" class="border border-gray-300 rounded-md p-2">
+              <option value="" disabled selected>Select model</option>
+            </select>
+            <select id="mso-to-delete" class="border border-gray-300 rounded-md p-2" disabled>
+              <option value="" disabled selected>Select MSO</option>
+            </select>
+            <button id="delete-mso-btn" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-md">
+              Delete
+            </button>
+          </div>
+        </div>
+        
+        <div class="flex justify-end gap-2">
+          <button id="cancel-admin-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-md">
+            Cancel
+          </button>
+          <button id="save-admin-btn" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-md">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data models
+    let data = JSON.parse(localStorage.getItem("cpcb_data")) || {
+      CHITRA: {
+        MSOs: {
+          A066R48: [
+            { name: "Installation, Engine Accessories", parts: 9 },
+            { name: "Installation Labels", parts: 22 }
+          ],
+          A065F332: [
+            { name: "Installation, Engine Accessories", parts: 9 },
+            { name: "Installation Labels", parts: 22 }
+          ]
+        }
+      },
+      SWATI: {
+        MSOs: {
+          A065F333: [
+            { name: "Installation, Engine Accessories", parts: 9 },
+            { name: "Installation Labels", parts: 22 }
+          ]
+        }
+      },
+      VISHAKHA: {
+        MSOs: {
+          A065F334: [
+            { name: "Installation, Engine Accessories", parts: 9 },
+            { name: "Installation Labels", parts: 22 }
+          ]
+        }
+      }
+    };
+
+    // State
+    let currentTab = "new-job";
+    let jobs = JSON.parse(localStorage.getItem("cpcb_jobs")) || [];
+    let currentJob = null;
+    let showTimestamps = true;
+    let cameraStream = null;
+    let capturedPhotos = [];
+    let selectedDate = null; 
+    const ADMIN_PASSWORD = "admin"; 
+    let tempData = JSON.parse(JSON.stringify(data)); 
+
+    // DOM Elements
+    const mainContent = document.getElementById("main-content");
+    const tabNewJobBtn = document.getElementById("tab-new-job");
+    const tabJobDetailsBtn = document.getElementById("tab-job-details");
+    const adminMenuBtn = document.getElementById("admin-menu-btn");
+    const adminMenu = document.getElementById("admin-menu");
+    const imageModal = document.getElementById("image-modal");
+    const modalImage = document.getElementById("modal-image");
+    const closeModal = document.querySelector(".close-modal");
+    const adminModal = document.getElementById("admin-modal");
+    const closeAdminModal = document.querySelector(".close-admin-modal");
+    const adminLoginSection = document.getElementById("admin-login-section");
+    const adminSettingsSection = document.getElementById("admin-settings-section");
+    const adminPasswordInput = document.getElementById("admin-password");
+    const adminLoginBtn = document.getElementById("admin-login-btn");
+    const newModelNameInput = document.getElementById("new-model-name");
+    const addModelBtn = document.getElementById("add-model-btn");
+    const modelToDeleteSelect = document.getElementById("model-to-delete");
+    const deleteModelBtn = document.getElementById("delete-model-btn");
+    const modelForMsoSelect = document.getElementById("model-for-mso");
+    const newMsoNumberInput = document.getElementById("new-mso-number");
+    const addMsoBtn = document.getElementById("add-mso-btn");
+    const modelForMsoDeleteSelect = document.getElementById("model-for-mso-delete");
+    const msoToDeleteSelect = document.getElementById("mso-to-delete");
+    const deleteMsoBtn = document.getElementById("delete-mso-btn");
+    const cancelAdminBtn = document.getElementById("cancel-admin-btn");
+    const saveAdminBtn = document.getElementById("save-admin-btn");
+
+    // Initialize
+    renderNewJob();
+    setupEventListeners();
+
+    // Event Listeners
+    function setupEventListeners() {
+      tabNewJobBtn.addEventListener("click", () => {
+        currentTab = "new-job";
+        updateTabsUI();
+        renderNewJob();
+      });
+
+      tabJobDetailsBtn.addEventListener("click", () => {
+        currentTab = "job-details";
+        updateTabsUI();
+        renderJobDetails();
+      });
+
+      adminMenuBtn.addEventListener("click", toggleAdminMenu);
+      
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#admin-menu") && !e.target.closest("#admin-menu-btn")) {
+          adminMenu.classList.add("hidden");
+        }
+      });
+
+      document.querySelectorAll(".admin-option").forEach(btn => {
+        btn.addEventListener("click", handleAdminAction);
+      });
+      
+      // Modal close
+      closeModal.addEventListener("click", () => {
+        imageModal.style.display = "none";
+      });
+      
+      // Close modal when clicking outside image
+      window.addEventListener("click", (e) => {
+        if (e.target === imageModal) {
+          imageModal.style.display = "none";
+        }
+      });
+      
+      // Admin modal events
+      closeAdminModal.addEventListener("click", closeAdminModalFunc);
+      adminLoginBtn.addEventListener("click", handleAdminLogin);
+      addModelBtn.addEventListener("click", addNewModel);
+      deleteModelBtn.addEventListener("click", deleteModel);
+      addMsoBtn.addEventListener("click", addNewMso);
+      deleteMsoBtn.addEventListener("click", deleteMso);
+      cancelAdminBtn.addEventListener("click", cancelAdminChanges);
+      saveAdminBtn.addEventListener("click", saveAdminChanges);
+      
+      // Model selection changes
+      modelForMsoSelect.addEventListener("change", updateModelSelection);
+      modelForMsoDeleteSelect.addEventListener("change", updateModelForMsoDelete);
+    }
+
+    function toggleAdminMenu() {
+      adminMenu.classList.toggle("hidden");
+    }
+
+    function handleAdminAction(e) {
+      const action = e.target.getAttribute("data-action");
+      switch(action) {
+        case "admin-login":
+          openAdminModal();
+          break;
+      }
+      toggleAdminMenu();
+    }
+
+    function openAdminModal() {
+      adminModal.style.display = "block";
+      adminLoginSection.classList.remove("hidden");
+      adminSettingsSection.classList.add("hidden");
+      adminPasswordInput.value = "";
+    }
+
+    function closeAdminModalFunc() {
+      adminModal.style.display = "none";
+    }
+
+    function handleAdminLogin() {
+      const password = adminPasswordInput.value.trim();
+      if (password === ADMIN_PASSWORD) {
+        // Show admin settings
+        adminLoginSection.classList.add("hidden");
+        adminSettingsSection.classList.remove("hidden");
+        
+        // Reset temp data
+        tempData = JSON.parse(JSON.stringify(data));
+        
+        // Populate model dropdowns
+        populateAdminDropdowns();
+      } else {
+        alert("Incorrect password");
+      }
+    }
+
+    function populateAdminDropdowns() {
+      // Model to delete dropdown
+      modelToDeleteSelect.innerHTML = '<option value="" disabled selected>Select model to delete</option>';
+      Object.keys(tempData).forEach(model => {
+        modelToDeleteSelect.innerHTML += `<option value="${model}">${model}</option>`;
+      });
+      
+      // Model for MSO dropdowns
+      modelForMsoSelect.innerHTML = '<option value="" disabled selected>Select model</option>';
+      modelForMsoDeleteSelect.innerHTML = '<option value="" disabled selected>Select model</option>';
+      Object.keys(tempData).forEach(model => {
+        modelForMsoSelect.innerHTML += `<option value="${model}">${model}</option>`;
+        modelForMsoDeleteSelect.innerHTML += `<option value="${model}">${model}</option>`;
+      });
+    }
+
+    function updateModelSelection() {
+      const model = modelForMsoSelect.value;
+      if (model) {
+        newMsoNumberInput.disabled = false;
+        addMsoBtn.disabled = false;
+      } else {
+        newMsoNumberInput.disabled = true;
+        addMsoBtn.disabled = true;
+      }
+    }
+
+    function updateModelForMsoDelete() {
+      const model = modelForMsoDeleteSelect.value;
+      msoToDeleteSelect.innerHTML = '<option value="" disabled selected>Select MSO</option>';
+      
+      if (model && tempData[model]) {
+        msoToDeleteSelect.disabled = false;
+        deleteMsoBtn.disabled = false;
+        
+        Object.keys(tempData[model].MSOs).forEach(mso => {
+          msoToDeleteSelect.innerHTML += `<option value="${mso}">${mso}</option>`;
+        });
+      } else {
+        msoToDeleteSelect.disabled = true;
+        deleteMsoBtn.disabled = true;
+      }
+    }
+
+    function addNewModel() {
+      const modelName = newModelNameInput.value.trim();
+      if (!modelName) {
+        alert("Please enter a model name");
+        return;
+      }
+      
+      if (tempData[modelName]) {
+        alert("Model already exists");
+        return;
+      }
+      
+      tempData[modelName] = { MSOs: {} };
+      newModelNameInput.value = "";
+      
+      // Update dropdowns
+      populateAdminDropdowns();
+      alert(`Model "${modelName}" added successfully`);
+    }
+
+    function deleteModel() {
+      const model = modelToDeleteSelect.value;
+      if (!model) {
+        alert("Please select a model to delete");
+        return;
+      }
+      
+      if (Object.keys(tempData).length <= 1) {
+        alert("Cannot delete the last model");
+        return;
+      }
+      
+      if (confirm(`Are you sure you want to delete model "${model}"? This will also delete all its MSOs.`)) {
+        delete tempData[model];
+        
+        // Update dropdowns
+        populateAdminDropdowns();
+        alert(`Model "${model}" deleted successfully`);
+      }
+    }
+
+    function addNewMso() {
+      const model = modelForMsoSelect.value;
+      const msoNumber = newMsoNumberInput.value.trim();
+      
+      if (!model || !msoNumber) {
+        alert("Please select a model and enter MSO number");
+        return;
+      }
+      
+      if (tempData[model].MSOs[msoNumber]) {
+        alert("MSO already exists for this model");
+        return;
+      }
+      
+      // Add default parts for new MSO
+      tempData[model].MSOs[msoNumber] = [
+        { name: "Installation, Engine Accessories", parts: 9 },
+        { name: "Installation Labels", parts: 22 }
+      ];
+      
+      newMsoNumberInput.value = "";
+      
+      // Update MSO dropdown if this model is selected
+      if (modelForMsoDeleteSelect.value === model) {
+        updateModelForMsoDelete();
+      }
+      
+      alert(`MSO "${msoNumber}" added to model "${model}" successfully`);
+    }
+
+    function deleteMso() {
+      const model = modelForMsoDeleteSelect.value;
+      const mso = msoToDeleteSelect.value;
+      
+      if (!model || !mso) {
+        alert("Please select a model and MSO to delete");
+        return;
+      }
+      
+      if (Object.keys(tempData[model].MSOs).length <= 1) {
+        alert("Cannot delete the last MSO for a model");
+        return;
+      }
+      
+      if (confirm(`Are you sure you want to delete MSO "${mso}" from model "${model}"?`)) {
+        delete tempData[model].MSOs[mso];
+        updateModelForMsoDelete();
+        alert(`MSO "${mso}" deleted from model "${model}" successfully`);
+      }
+    }
+
+    function cancelAdminChanges() {
+      if (confirm("Are you sure you want to cancel? All unsaved changes will be lost.")) {
+        closeAdminModalFunc();
+      }
+    }
+
+    function saveAdminChanges() {
+      // Validate at least one model exists
+      if (Object.keys(tempData).length === 0) {
+        alert("Cannot save - at least one model must exist");
+        return;
+      }
+      
+      // Validate each model has at least one MSO
+      for (const model in tempData) {
+        if (Object.keys(tempData[model].MSOs).length === 0) {
+          alert(`Cannot save - model "${model}" must have at least one MSO`);
+          return;
+        }
+      }
+      
+      // Save changes
+      data = JSON.parse(JSON.stringify(tempData));
+      localStorage.setItem("cpcb_data", JSON.stringify(data));
+      
+      // Refresh the form if we're on the new job tab
+      if (currentTab === "new-job") {
+        renderNewJob();
+      }
+      
+      alert("Changes saved successfully");
+      closeAdminModalFunc();
+    }
+
+    function updateTabsUI() {
+      tabNewJobBtn.classList.toggle("text-red-600", currentTab === "new-job");
+      tabNewJobBtn.classList.toggle("border-b-4", currentTab === "new-job");
+      tabNewJobBtn.classList.toggle("border-red-600", currentTab === "new-job");
+      tabJobDetailsBtn.classList.toggle("text-red-600", currentTab === "job-details");
+      tabJobDetailsBtn.classList.toggle("border-b-4", currentTab === "job-details");
+      tabJobDetailsBtn.classList.toggle("border-red-600", currentTab === "job-details");
+    }
+
+    // Render Functions
+    function renderNewJob() {
+      mainContent.innerHTML = `
+        <section class="max-w-3xl mx-auto bg-white rounded-lg shadow-lg p-6 animate-fadeIn">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-2xl font-semibold text-red-600">Create New Job</h3>
+            <button id="scan-barcode-btn" type="button" class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-semibold py-2 px-3 rounded-md border border-gray-300">
+              <i class="fas fa-barcode"></i>
+              <span>Scan Barcode</span>
+            </button>
+          </div>
+          <form id="new-job-form" class="space-y-6">
+            <div>
+              <label class="block mb-1 font-semibold text-gray-700">Select Model</label>
+              <select id="model-select" class="w-full border border-gray-300 rounded-md p-2">
+                <option value="" disabled selected>Select model</option>
+                ${Object.keys(data).map(model => `
+                  <option value="${model}">${model}</option>
+                `).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block mb-1 font-semibold text-gray-700">Select MSO</label>
+              <select id="mso-select" disabled class="w-full border border-gray-300 rounded-md p-2 bg-gray-100">
+                <option value="" disabled selected>Select MSO</option>
+              </select>
+            </div>
+            <div>
+              <label class="block mb-1 font-semibold text-gray-700">Job No</label>
+              <input type="text" id="jobno-input" class="w-full border border-gray-300 rounded-md p-2" placeholder="Enter job number">
+            </div>
+            <div>
+              <label class="block mb-1 font-semibold text-gray-700">ESN No</label>
+              <input type="text" id="esn-input" class="w-full border border-gray-300 rounded-md p-2" placeholder="Enter ESN">
+            </div>
+            <div class="text-center">
+              <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-md">
+                Start Verification
+              </button>
+            </div>
+          </form>
+        </section>
+      `;
+
+      const modelSelect = document.getElementById("model-select");
+      const msoSelect = document.getElementById("mso-select");
+      const form = document.getElementById("new-job-form");
+      const scanBarcodeBtn = document.getElementById("scan-barcode-btn");
+
+      modelSelect.addEventListener("change", () => {
+        const model = modelSelect.value;
+        msoSelect.innerHTML = '<option value="" disabled selected>Select MSO</option>';
+        
+        if (model && data[model]) {
+          msoSelect.disabled = false;
+          msoSelect.classList.remove("bg-gray-100");
+          Object.keys(data[model].MSOs).forEach(mso => {
+            msoSelect.innerHTML += `<option value="${mso}">${mso}</option>`;
+          });
+        } else {
+          msoSelect.disabled = true;
+          msoSelect.classList.add("bg-gray-100");
+        }
+      });
+
+      // NEW: Barcode button click – open scanner and auto-fill form
+      scanBarcodeBtn.addEventListener("click", () => {
+        openBarcodeScanner(parsed => {
+          if (!parsed) return;
+          fillNewJobFormFromBarcode(parsed);
+        });
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const model = modelSelect.value;
+        const mso = msoSelect.value;
+        const jobno = document.getElementById("jobno-input").value.trim();
+        const esn = document.getElementById("esn-input").value.trim();
+
+        if (!model || !mso || !jobno || !esn) {
+          alert("Please fill all fields");
+          return;
+        }
+
+        currentJob = {
+          id: Date.now().toString(),
+          model,
+          mso,
+          jobno,
+          esn,
+          date: new Date().toISOString(),
+          boxes: data[model].MSOs[mso].map(box => ({
+            name: box.name,
+            parts: box.parts,
+            photos: Array(box.parts).fill(null),
+            verified: false
+          })),
+          checksheetPhotos: { front: null, back: null },
+          status: "in-progress"
+        };
+
+        jobs.push(currentJob);
+        localStorage.setItem("cpcb_jobs", JSON.stringify(jobs));
+        renderCaptureInterface();
+      });
+    }
+
+    function renderCaptureInterface() {
+      mainContent.innerHTML = `
+        <div class="bg-white rounded-lg shadow-lg animate-fadeIn">
+          <div class="bg-red-50 p-3 flex justify-between items-center border-b">
+            <button id="back-to-form-btn" class="text-gray-600 hover:text-red-600 flex items-center">
+              <i class="fas fa-arrow-left mr-2"></i> Back
+            </button>
+            <div class="font-semibold">
+              <span class="text-red-600">Job No:</span> ${currentJob.jobno}
+            </div>
+            <div class="font-semibold">
+              <span class="text-red-600">ESN:</span> ${currentJob.esn}
+            </div>
+          </div>
+          
+          <div class="p-4">
+            <h3 class="text-xl font-semibold text-red-600 mb-4">Capture Photos</h3>
+            
+            <div class="text-center">
+              <button id="open-camera-btn" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-md mb-4">
+                <i class="fas fa-camera mr-2"></i> Open Camera
+              </button>
+            </div>
+            
+            <div id="captured-photos-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mt-6">
+              ${currentJob.boxes.flatMap(box => box.photos).filter(photo => photo).map(photo => `
+                <div class="relative border rounded-md overflow-hidden">
+                  <img src="${photo}" class="w-full h-32 object-contain cursor-pointer" onclick="showImageInModal('${photo}')">
+                  <button class="absolute top-0 right-0 p-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs" 
+                          onclick="removePhoto('${photo}')">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div class="p-4 border-t flex justify-end">
+            <button id="finish-job-btn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-md">
+              Finish Job
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Event listeners for capture interface
+      document.getElementById("back-to-form-btn").addEventListener("click", renderNewJob);
+      document.getElementById("finish-job-btn").addEventListener("click", renderChecksheetUpload);
+      document.getElementById("open-camera-btn").addEventListener("click", openCameraWithTabs);
+    }
+
+    function showImageInModal(photo) {
+      modalImage.src = photo;
+      imageModal.style.display = "block";
+    }
+
+    function removePhoto(photo) {
+      // Find and remove the photo from currentJob
+      for (const box of currentJob.boxes) {
+        const index = box.photos.indexOf(photo);
+        if (index !== -1) {
+          box.photos[index] = null;
+          break;
+        }
+      }
+      localStorage.setItem("cpcb_jobs", JSON.stringify(jobs));
+      renderCaptureInterface();
+    }
+
+    function openCameraWithTabs() {
+      // Create camera modal with tabs
+      const modal = document.createElement("div");
+      modal.className = "fixed inset-0 bg-black bg-opacity-80 flex flex-col items-center justify-center z-50 p-4";
+      
+      modal.innerHTML = `
+        <div class="bg-white rounded-lg p-4 w-full max-w-md">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-semibold">Take Photos</h3>
+            <button id="close-camera" class="text-gray-500 hover:text-red-600">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          
+          <div class="flex border-b mb-4 text-sm">
+            <button id="live-camera-tab" class="camera-tab active flex-1 py-2 text-center border-b-2 border-red-600">
+              <i class="fas fa-camera mr-1"></i> Live Camera
+            </button>
+            <button id="captured-photos-tab" class="camera-tab flex-1 py-2 text-center border-b-2 border-transparent">
+              <i class="fas fa-images mr-1"></i> Captured (${capturedPhotos.length})
+            </button>
+          </div>
+          
+          <div id="tab-content">
+            </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+      
+      const closeBtn = document.getElementById("close-camera");
+      const liveCameraTab = document.getElementById("live-camera-tab");
+      const capturedPhotosTab = document.getElementById("captured-photos-tab");
+      const tabContent = document.getElementById("tab-content");
+      
+      // Load initial tab (Live Camera)
+      loadLiveCameraTab(tabContent);
+      
+      // Tab switching
+      liveCameraTab.addEventListener("click", () => {
+        liveCameraTab.classList.add("border-red-600");
+        capturedPhotosTab.classList.remove("border-red-600");
+        loadLiveCameraTab(tabContent);
+      });
+      
+      capturedPhotosTab.addEventListener("click", () => {
+        capturedPhotosTab.classList.add("border-red-600");
+        liveCameraTab.classList.remove("border-red-600");
+        loadCapturedPhotosTab(tabContent);
+      });
+      
+      // Close camera
+      closeBtn.addEventListener("click", () => {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(track => track.stop());
+          cameraStream = null;
+        }
+        modal.remove();
+      });
+    }
+
+    function loadLiveCameraTab(container) {
+      container.innerHTML = `
+        <video id="camera-view" autoplay playsinline class="w-full bg-black rounded-md mb-4" style="height: 300px; object-fit: contain;"></video>
+        <div class="text-center">
+          <button id="capture-btn" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-md">
+            <i class="fas fa-camera mr-2"></i> Capture Photo
+          </button>
+        </div>
+      `;
+      
+      const video = document.getElementById("camera-view");
+      const captureBtn = document.getElementById("capture-btn");
+      
+      // Start camera
+      navigator.mediaDevices.getUserMedia({ 
+        video: { 
+          facingMode: 'environment',
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        } 
+      })
+        .then(s => {
+          cameraStream = s;
+          video.srcObject = s;
+          
+          // Landscape fix: Removed rotation
+          video.style.width = '100%';
+          video.style.height = '300px';
+        })
+        .catch(err => {
+          alert("Camera error: " + err.message);
+        });
+      
+      // Capture photo
+      captureBtn.addEventListener("click", () => {
+        const canvas = document.createElement("canvas");
+        const video = document.getElementById("camera-view");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d");
+        
+        // Draw normal landscape without rotation
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Add timestamp if enabled
+        if (showTimestamps) {
+          ctx.fillStyle = "white";
+          ctx.font = "16px Arial";
+          ctx.fillText(new Date().toLocaleString(), 10, canvas.height - 10);
+        }
+        
+        const photo = canvas.toDataURL("image/jpeg", 0.8);
+        capturedPhotos.push(photo);
+        
+        // Update captured photos count in tab
+        document.getElementById("captured-photos-tab").innerHTML = `
+          <i class="fas fa-images mr-1"></i> Captured (${capturedPhotos.length})
+        `;
+        
+        // Show success message
+        const originalText = captureBtn.innerHTML;
+        captureBtn.innerHTML = '<i class="fas fa-check mr-2"></i> Captured!';
+        setTimeout(() => {
+          captureBtn.innerHTML = originalText;
+        }, 1000);
+      });
+    }
+
+    function loadCapturedPhotosTab(container) {
+      container.innerHTML = `
+        <div class="max-h-96 overflow-y-auto">
+          <div class="grid grid-cols-2 gap-2">
+            ${capturedPhotos.map((photo, index) => `
+              <div class="relative border rounded-md overflow-hidden">
+                <img src="${photo}" class="w-full h-32 object-cover cursor-pointer" onclick="previewCapturedPhoto('${photo}')">
+                <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white text-xs p-1">
+                  Photo ${index + 1}
+                </div>
+                <button class="absolute top-0 right-0 p-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs" 
+                        onclick="removeCapturedPhoto(${index})">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="mt-4 text-center">
+          <button id="save-all-btn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-md">
+            <i class="fas fa-save mr-2"></i> Save All to Job
+          </button>
+        </div>
+      `;
+      
+      document.getElementById("save-all-btn").addEventListener("click", () => {
+        if (capturedPhotos.length === 0) {
+          alert("No photos to save");
+          return;
+        }
+        
+        // Find empty slots and fill them with captured photos
+        let photosToSave = [...capturedPhotos];
+        
+        for (const box of currentJob.boxes) {
+          for (let i = 0; i < box.photos.length; i++) {
+            if (!box.photos[i] && photosToSave.length > 0) {
+              box.photos[i] = photosToSave.shift();
+            }
+          }
+        }
+        
+        localStorage.setItem("cpcb_jobs", JSON.stringify(jobs));
+        capturedPhotos = [];
+        alert("Photos saved to job!");
+        
+        // Close modal and refresh interface
+        document.querySelector(".fixed.inset-0").remove();
+        renderCaptureInterface();
+      });
+    }
+
+    function previewCapturedPhoto(photo) {
+      modalImage.src = photo;
+      imageModal.style.display = "block";
+    }
+
+    function removeCapturedPhoto(index) {
+      capturedPhotos.splice(index, 1);
+      loadCapturedPhotosTab(document.getElementById("tab-content"));
+      
+      // Update captured photos count in tab
+      document.getElementById("captured-photos-tab").innerHTML = `
+        <i class="fas fa-images mr-1"></i> Captured (${capturedPhotos.length})
+      `;
+    }
+
+    function renderChecksheetUpload() {
+      mainContent.innerHTML = `
+        <div class="bg-white rounded-lg shadow-lg animate-fadeIn">
+          <div class="bg-red-50 p-3 flex justify-between items-center border-b">
+            <button id="back-to-capture-btn" class="text-gray-600 hover:text-red-600 flex items-center">
+              <i class="fas fa-arrow-left mr-2"></i> Back
+            </button>
+            <div class="font-semibold">Checksheet Upload</div>
+            <div class="font-semibold">Job: ${currentJob.jobno}</div>
+          </div>
+          
+          <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border rounded-lg p-4 text-center">
+              <h4 class="font-semibold mb-2">Front Side</h4>
+              <div id="front-preview" class="bg-gray-100 h-48 mb-2 flex items-center justify-center">
+                ${currentJob.checksheetPhotos.front ? `
+                  <img src="${currentJob.checksheetPhotos.front}" class="max-h-full cursor-pointer">
+                ` : `<span class="text-gray-400">No photo</span>`}
+              </div>
+              <button id="capture-front-btn" class="bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-md">
+                Capture Front
+              </button>
+            </div>
+            
+            <div class="border rounded-lg p-4 text-center">
+              <h4 class="font-semibold mb-2">Back Side</h4>
+              <div id="back-preview" class="bg-gray-100 h-48 mb-2 flex items-center justify-center">
+                ${currentJob.checksheetPhotos.back ? `
+                  <img src="${currentJob.checksheetPhotos.back}" class="max-h-full cursor-pointer">
+                ` : `<span class="text-gray-400">No photo</span>`}
+              </div>
+              <button id="capture-back-btn" class="bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-md">
+                Capture Back
+              </button>
+            </div>
+          </div>
+          
+          <div class="p-4 border-t text-center">
+            <button id="submit-job-btn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-md" 
+              ${!currentJob.checksheetPhotos.front || !currentJob.checksheetPhotos.back ? "disabled" : ""}>
+              Submit Job
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Capture handlers
+      document.getElementById("capture-front-btn").addEventListener("click", () => {
+        capturePhoto().then(photo => {
+          currentJob.checksheetPhotos.front = photo;
+          document.getElementById("front-preview").innerHTML = `
+            <img src="${photo}" class="max-h-full cursor-pointer">
+          `;
+          checkSubmitButton();
+          // Add click to view
+          document.querySelector("#front-preview img").addEventListener("click", () => {
+            modalImage.src = photo;
+            imageModal.style.display = "block";
+          });
+        });
+      });
+
+      document.getElementById("capture-back-btn").addEventListener("click", () => {
+        capturePhoto().then(photo => {
+          currentJob.checksheetPhotos.back = photo;
+          document.getElementById("back-preview").innerHTML = `
+            <img src="${photo}" class="max-h-full cursor-pointer">
+          `;
+          checkSubmitButton();
+          // Add click to view
+          document.querySelector("#back-preview img").addEventListener("click", () => {
+            modalImage.src = photo;
+            imageModal.style.display = "block";
+          });
+        });
+      });
+
+      // Back button
+      document.getElementById("back-to-capture-btn").addEventListener("click", renderCaptureInterface);
+
+      // Submit handler
+      document.getElementById("submit-job-btn").addEventListener("click", () => {
+        currentJob.status = "completed";
+        currentJob.completedAt = new Date().toISOString();
+        localStorage.setItem("cpcb_jobs", JSON.stringify(jobs));
+        alert("Job submitted successfully!");
+        renderJobDetails();
+      });
+
+      // Add click handlers for existing images
+      if (currentJob.checksheetPhotos.front) {
+        document.querySelector("#front-preview img").addEventListener("click", () => {
+          modalImage.src = currentJob.checksheetPhotos.front;
+          imageModal.style.display = "block";
+        });
+      }
+      
+      if (currentJob.checksheetPhotos.back) {
+        document.querySelector("#back-preview img").addEventListener("click", () => {
+          modalImage.src = currentJob.checksheetPhotos.back;
+          imageModal.style.display = "block";
+        });
+      }
+
+      function checkSubmitButton() {
+        const btn = document.getElementById("submit-job-btn");
+        if (currentJob.checksheetPhotos.front && currentJob.checksheetPhotos.back) {
+          btn.disabled = false;
+        }
+      }
+    }
+
+    function renderJobDetails() {
+      if (jobs.length === 0) {
+        mainContent.innerHTML = `
+          <div class="bg-white rounded-lg shadow-lg p-6 text-center text-gray-500">
+            No jobs found
+          </div>
+        `;
+        return;
+      }
+
+      // Group by date
+      const jobsByDate = {};
+      jobs.forEach(job => {
+        const date = job.date.split('T')[0];
+        if (!jobsByDate[date]) jobsByDate[date] = [];
+        jobsByDate[date].push(job);
+      });
+
+      // All available dates sorted (latest first)
+      const allDates = Object.keys(jobsByDate).sort((a, b) => b.localeCompare(a));
+
+      // If no selectedDate yet or it's not in list (e.g. after delete), pick latest date
+      if (!selectedDate || !jobsByDate[selectedDate]) {
+        selectedDate = allDates[0];
+      }
+
+      // Get current month for calendar
+      const now = new Date();
+      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
+      const monthName = new Date(currentYear, currentMonth, 1).toLocaleString('default', { month: 'long' });
+      
+      // Get first day of month (0-6 where 0 is Sunday)
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      
+      // Generate calendar days
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      let calendarHTML = '';
+      
+      // Add empty cells for days before the first of the month
+      for (let i = 0; i < firstDay; i++) {
+        calendarHTML += `<div class="compact-calendar-day"></div>`;
+      }
+      
+      // Add day cells
+      for (let i = 1; i <= daysInMonth; i++) {
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+        const hasJobs = jobsByDate[dateStr] && jobsByDate[dateStr].length > 0;
+        const isSelected = dateStr === selectedDate;
+        
+        calendarHTML += `
+          <div class="compact-calendar-day ${hasJobs ? 'has-jobs' : ''} ${isSelected ? 'selected-date' : ''}" data-date="${dateStr}">
+            <div class="compact-calendar-day-number">${i}</div>
+            ${hasJobs ? `<div class="compact-calendar-job-count">${jobsByDate[dateStr].length}</div>` : ''}
+          </div>
+        `;
+      }
+
+      const jobsForSelected = jobsByDate[selectedDate] || [];
+      const jobListHTML = jobsForSelected.length
+        ? `
+          <div class="border rounded-lg overflow-hidden">
+            <div class="bg-red-50 p-2 font-semibold text-sm">
+              ${new Date(selectedDate).toLocaleDateString()} (${jobsForSelected.length} job${jobsForSelected.length > 1 ? 's' : ''})
+            </div>
+            
+            <div class="divide-y max-h-64 overflow-y-auto scrollbar-thin">
+              ${jobsForSelected.map(job => `
+                <div class="p-2 hover:bg-gray-50 flex justify-between items-center job-type-${job.model}">
+                  <div class="truncate">
+                    <div class="font-semibold text-sm truncate">${job.model} - ${job.jobno}</div>
+                    <div class="text-xs text-gray-600 truncate">MSO: ${job.mso} | ESN: ${job.esn}</div>
+                    <div class="text-xxs mt-0.5">
+                      ${job.status === 'completed' ? 
+                        '<span class="text-green-600">Completed</span>' : 
+                        '<span class="text-yellow-600">In Progress</span>'}
+                      ${job.completedAt ? `at ${new Date(job.completedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}` : ''}
+                    </div>
+                  </div>
+                  
+                  <div class="relative">
+                    <button class="job-menu-btn p-1 text-gray-500 hover:text-red-600">
+                      <i class="fas fa-ellipsis-v text-sm"></i>
+                    </button>
+                    <div class="job-menu hidden absolute right-0 top-full bg-white shadow-lg rounded-md z-10 w-32 border">
+                      ${job.status !== 'completed' ? `
+                        <button class="job-menu-option w-full text-left p-2 hover:bg-red-50 rounded-t text-sm" 
+                                data-action="resume" data-jobid="${job.id}">
+                          Resume
+                        </button>
+                      ` : ''}
+                      <button class="job-menu-option w-full text-left p-2 hover:bg-red-50 ${job.status === 'completed' ? 'rounded-t' : ''} text-sm" 
+                              data-action="view" data-jobid="${job.id}">
+                        View Details
+                      </button>
+                      <button class="job-menu-option w-full text-left p-2 hover:bg-red-50 rounded-b text-red-600 text-sm" 
+                              data-action="delete" data-jobid="${job.id}">
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `
+        : `
+          <div class="border rounded-lg p-4 text-center text-gray-500">
+            No jobs for selected date
+          </div>
+        `;
+
+      mainContent.innerHTML = `
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden animate-fadeIn">
+          <div class="p-3 border-b">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="text-lg font-semibold text-red-600">${monthName} ${currentYear}</h3>
+              <div class="text-xs text-gray-500 flex items-center">
+                <span class="inline-block w-2 h-2 bg-red-600 rounded-full mr-1"></span>
+                Days with jobs
+              </div>
+            </div>
+            
+            <div class="compact-calendar">
+              <div class="grid grid-cols-7 gap-1 mb-1 text-center">
+                ${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(day => `
+                  <div class="compact-day-header">${day}</div>
+                `).join('')}
+              </div>
+              <div class="grid grid-cols-7 gap-1">
+                ${calendarHTML}
+              </div>
+            </div>
+          </div>
+          
+          <div class="p-4">
+            <h3 class="text-xl font-semibold text-red-600 mb-4">Job Details</h3>
+            <div class="space-y-4">
+              ${jobListHTML}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Click handlers for calendar days
+      document.querySelectorAll(".compact-calendar-day[data-date]").forEach(day => {
+        day.addEventListener("click", (e) => {
+          const date = day.getAttribute("data-date");
+          selectedDate = date;
+          renderJobDetails();
+        });
+      });
+
+      // Job menu handlers
+      document.querySelectorAll(".job-menu-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const menu = btn.nextElementSibling;
+          menu.classList.toggle("hidden");
+          
+          // Close other open menus
+          document.querySelectorAll(".job-menu").forEach(m => {
+            if (m !== menu) m.classList.add("hidden");
+          });
+        });
+      });
+      
+      // Close menus when clicking elsewhere
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".job-menu").forEach(menu => {
+          menu.classList.add("hidden");
+        });
+      });
+      
+      // Menu option handlers
+      document.querySelectorAll(".job-menu-option").forEach(option => {
+        option.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const action = option.dataset.action;
+          const jobId = option.dataset.jobid;
+          const job = jobs.find(j => j.id === jobId);
+          
+          switch(action) {
+            case "resume":
+              currentJob = job;
+              renderCaptureInterface();
+              break;
+            case "view":
+              viewJobDetails(job);
+              break;
+            case "delete":
+              if (confirm("Are you sure you want to delete this job?")) {
+                jobs = jobs.filter(j => j.id !== jobId);
+                localStorage.setItem("cpcb_jobs", JSON.stringify(jobs));
+                renderJobDetails();
+              }
+              break;
+          }
+        });
+      });
+    }
+
+    function viewJobDetails(job) {
+      mainContent.innerHTML = `
+        <div class="bg-white rounded-lg shadow-lg animate-fadeIn job-type-${job.model}">
+          <div class="bg-red-50 p-3 flex justify-between items-center border-b">
+            <button id="back-to-list-btn" class="text-gray-600 hover:text-red-600 flex items-center">
+              <i class="fas fa-arrow-left mr-2"></i> Back to List
+            </button>
+            <div class="font-semibold">Job Details: ${job.jobno}</div>
+            <div class="font-semibold">${job.status === 'completed' ? 'Completed' : 'In Progress'}</div>
+          </div>
+          
+          <div class="p-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <div class="border rounded-lg p-4">
+                <h4 class="font-semibold mb-2">Job Information</h4>
+                <div class="space-y-2">
+                  <div><span class="font-medium">Model:</span> ${job.model}</div>
+                  <div><span class="font-medium">MSO:</span> ${job.mso}</div>
+                  <div><span class="font-medium">Job No:</span> ${job.jobno}</div>
+                  <div><span class="font-medium">ESN:</span> ${job.esn}</div>
+                  <div><span class="font-medium">Created:</span> ${new Date(job.date).toLocaleString()}</div>
+                  ${job.completedAt ? `<div><span class="font-medium">Completed:</span> ${new Date(job.completedAt).toLocaleString()}</div>` : ''}
+                </div>
+              </div>
+              
+              <div class="border rounded-lg p-4">
+                <h4 class="font-semibold mb-2">Checksheet</h4>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <div class="font-medium mb-1">Front Side</div>
+                    ${job.checksheetPhotos.front ? `
+                      <img src="${job.checksheetPhotos.front}" class="w-full h-32 object-contain border rounded cursor-pointer">
+                    ` : '<div class="text-gray-400 text-sm">No photo</div>'}
+                  </div>
+                  <div>
+                    <div class="font-medium mb-1">Back Side</div>
+                    ${job.checksheetPhotos.back ? `
+                      <img src="${job.checksheetPhotos.back}" class="w-full h-32 object-contain border rounded cursor-pointer">
+                    ` : '<div class="text-gray-400 text-sm">No photo</div>'}
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <h4 class="font-semibold mb-4">Parts Photos</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              ${job.boxes.map((box, boxIndex) => 
+                box.photos.map((photo, partIndex) => `
+                  <div class="border rounded p-2">
+                    <div class="font-medium text-sm mb-1 truncate">${box.name} - Part ${partIndex+1}</div>
+                    ${photo ? `
+                      <img src="${photo}" class="w-full h-24 object-contain cursor-pointer">
+                    ` : `
+                      <div class="h-24 flex items-center justify-center text-gray-400">
+                        <i class="fas fa-camera text-2xl"></i>
+                      </div>
+                    `}
+                  </div>
+                `).join('')
+              ).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Back button
+      document.getElementById("back-to-list-btn").addEventListener("click", renderJobDetails);
+      
+      // Add click handlers for images
+      document.querySelectorAll("img").forEach(img => {
+        img.addEventListener("click", () => {
+          modalImage.src = img.src;
+          imageModal.style.display = "block";
+        });
+      });
+    }
+
+    // Photo Capture (for checksheet)
+    async function capturePhoto() {
+      return new Promise((resolve, reject) => {
+        // Create camera modal
+        const modal = document.createElement("div");
+        modal.className = "fixed inset-0 bg-black bg-opacity-80 flex flex-col items-center justify-center z-50 p-4";
+        
+        modal.innerHTML = `
+          <div class="bg-white rounded-lg p-4 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-semibold">Take Photo</h3>
+              <button id="close-camera" class="text-gray-500 hover:text-red-600">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            
+            <video id="camera-view" autoplay playsinline class="w-full bg-black rounded-md" style="height: 300px; object-fit: contain;"></video>
+            
+            <div class="mt-4 text-center">
+              <button id="capture-btn" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-md">
+                <i class="fas fa-camera mr-2"></i> Capture
+              </button>
+            </div>
+          </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        const video = document.getElementById("camera-view");
+        const closeBtn = document.getElementById("close-camera");
+        const captureBtn = document.getElementById("capture-btn");
+        
+        let stream = null;
+        
+        // Start camera
+        navigator.mediaDevices.getUserMedia({ 
+          video: { 
+            facingMode: 'environment',
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          } 
+        })
+          .then(s => {
+            stream = s;
+            video.srcObject = s;
+            
+            // Adjust video orientation for landscape
+            video.style.width = '100%';
+            video.style.height = '300px';
+          })
+          .catch(err => {
+            alert("Camera error: " + err.message);
+            modal.remove();
+            reject(err);
+          });
+        
+        // Capture photo
+        captureBtn.addEventListener("click", () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext("2d");
+          
+          // Draw without rotation
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          
+          // Add timestamp if enabled
+          if (showTimestamps) {
+            ctx.fillStyle = "white";
+            ctx.font = "16px Arial";
+            ctx.fillText(new Date().toLocaleString(), 10, canvas.height - 10);
+          }
+          
+          const photo = canvas.toDataURL("image/jpeg", 0.8);
+          
+          // Cleanup
+          stream.getTracks().forEach(track => track.stop());
+          modal.remove();
+          resolve(photo);
+        });
+        
+        // Close camera
+        closeBtn.addEventListener("click", () => {
+          if (stream) stream.getTracks().forEach(track => track.stop());
+          modal.remove();
+          reject("User cancelled");
+        });
+      });
+    }
+
+    // ==========================
+    // NEW: BARCODE SCANNER LOGIC
+    // ==========================
+
+    function openBarcodeScanner(onResult) {
+      if (typeof Quagga === "undefined") {
+        const manual = prompt("Scanner not available. Please scan barcode with hardware scanner and paste the result here:");
+        if (manual) {
+          const parsed = parseBarcodeText(manual);
+          if (onResult) onResult(parsed);
+        }
+        return;
+      }
+
+      const modal = document.createElement("div");
+      modal.className = "fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4";
+      modal.id = "barcode-modal";
+
+      modal.innerHTML = `
+        <div class="bg-white rounded-lg p-4 w-full max-w-md">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-semibold flex items-center gap-2">
+              <i class="fas fa-barcode"></i>
+              Scan Sticker Barcode
+            </h3>
+            <button id="close-barcode-modal" class="text-gray-500 hover:text-red-600">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="text-xs text-gray-600 mb-2">
+            Hold the sticker inside the frame. Camera will auto-detect.
+          </div>
+          <div id="barcode-scanner" class="w-full h-64 bg-black rounded-md overflow-hidden flex items-center justify-center text-white text-xs relative">
+            Initializing camera...
+          </div>
+          
+          <div id="barcode-result-area" class="hidden mt-3 p-3 bg-gray-100 rounded text-center">
+            <div class="font-bold text-lg text-green-600 mb-2">Code Detected!</div>
+            <div id="detected-code" class="font-mono text-sm bg-white border p-2 mb-3 break-all"></div>
+            <div class="flex gap-2 justify-center">
+              <button id="rescan-btn" class="bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded text-sm">
+                Rescan
+              </button>
+              <button id="use-code-btn" class="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded text-sm font-bold">
+                Use This Code
+              </button>
+            </div>
+          </div>
+
+          <div id="barcode-status" class="mt-2 text-xs text-gray-600">
+            Please wait, camera is starting.
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const closeBtn = document.getElementById("close-barcode-modal");
+      const statusEl = document.getElementById("barcode-status");
+      const scannerEl = document.getElementById("barcode-scanner");
+      const resultArea = document.getElementById("barcode-result-area");
+      const detectedCodeEl = document.getElementById("detected-code");
+      const rescanBtn = document.getElementById("rescan-btn");
+      const useCodeBtn = document.getElementById("use-code-btn");
+
+      let quaggaStarted = false;
+      let lastResultRaw = "";
+
+      function cleanup() {
+        try {
+          if (quaggaStarted) {
+            Quagga.stop();
+          }
+          Quagga.offDetected(onDetected);
+        } catch (e) {}
+        if (modal && modal.parentNode) {
+          modal.parentNode.removeChild(modal);
+        }
+      }
+
+      closeBtn.addEventListener("click", () => {
+        cleanup();
+      });
+
+      // RESCAN Button Logic
+      rescanBtn.addEventListener("click", () => {
+        resultArea.classList.add("hidden");
+        statusEl.textContent = "Scanning...";
+        Quagga.start();
+        Quagga.onDetected(onDetected);
+      });
+
+      // USE CODE Button Logic
+      useCodeBtn.addEventListener("click", () => {
+        const parsed = parseBarcodeText(lastResultRaw);
+        if (onResult) onResult(parsed);
+        cleanup();
+      });
+
+      function onDetected(result) {
+        if (!result || !result.codeResult || !result.codeResult.code) return;
+        
+        // Pause scanning
+        Quagga.offDetected(onDetected);
+        Quagga.pause();
+        
+        lastResultRaw = result.codeResult.code;
+        
+        // Show result UI
+        statusEl.textContent = "Paused. Confirm code below.";
+        detectedCodeEl.textContent = lastResultRaw;
+        resultArea.classList.remove("hidden");
+      }
+
+      Quagga.init({
+        inputStream: {
+          name: "Live",
+          type: "LiveStream",
+          target: scannerEl,
+          constraints: {
+            facingMode: "environment",
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        },
+        decoder: {
+          readers: [
+            "code_128_reader", "ean_reader", "ean_8_reader", "code_39_reader",
+            "code_39_vin_reader", "codabar_reader", "upc_reader", "upc_e_reader",
+            "i2of5_reader", "2of5_reader", "code_93_reader"
+          ]
+        },
+        locate: true
+      }, function(err) {
+        if (err) {
+          console.error(err);
+          statusEl.textContent = "Error starting camera: " + err.message;
+          scannerEl.textContent = "Camera error";
+          setTimeout(() => cleanup(), 2000);
+          return;
+        }
+        quaggaStarted = true;
+        Quagga.start();
+        statusEl.textContent = "Camera ready. Align the barcode in the frame.";
+        scannerEl.textContent = "";
+        Quagga.onDetected(onDetected);
+      });
+    }
+
+    function parseBarcodeText(text) {
+      if (!text) return { model: "", jobno: "", esn: "", boxCode: "", raw: "" };
+      let raw = text.trim();
+      let model = "";
+      let jobno = "";
+      let esn = "";
+      let boxCode = "";
+
+      // 0) NEW: direct format JobNo_ESN#boxcode
+      const cleaned = raw.replace(/\s+/g, "");
+      const match = cleaned.match(/^(\d{6,8})_(\d+)(?:#(\d+))?$/);
+      if (match) {
+        jobno = match[1];
+        esn = match[2];
+        boxCode = match[3] || "";
+        return { model, jobno, esn, boxCode, raw };
+      }
+
+      // 1) Try JSON format
+      try {
+        const obj = JSON.parse(raw);
+        model = obj.model || obj.MODEL || "";
+        jobno = obj.job || obj.JOB || obj.jobno || obj.JOBNO || "";
+        esn = obj.esn || obj.ESN || "";
+        boxCode = obj.box || obj.BOX || obj.boxCode || obj.BOXCODE || "";
+      } catch (e) {}
+
+      // 2) Generic text parsing
+      if (!model || !jobno || !esn) {
+        let cleanedText = raw.replace(/\r\n/g, "\n");
+        let parts = cleanedText.split(/[\s,\/\|;:\n]+/).filter(Boolean);
+        const modelKeys = Object.keys(data);
+
+        for (const p of parts) {
+          const up = p.toUpperCase();
+          const matchModel = modelKeys.find(m => m.toUpperCase() === up);
+          if (matchModel && !model) model = matchModel;
+        }
+
+        for (const p of parts) {
+          if (!jobno && /JOB/i.test(p)) {
+            const val = p.split(/JOB[:\-]?/i).pop();
+            if (val && val.length > 0) jobno = val;
+            continue;
+          }
+          if (!esn && /ESN/i.test(p)) {
+            const val = p.split(/ESN[:\-]?/i).pop();
+            if (val && val.length > 0) esn = val;
+            continue;
+          }
+        }
+
+        if (!jobno || !esn) {
+          for (const p of parts) {
+            if (!jobno && /[A-Za-z]/.test(p) && /\d/.test(p)) {
+              jobno = p;
+              continue;
+            }
+          }
+          for (const p of parts) {
+            if (!esn && /^\d{4,}$/.test(p)) {
+              esn = p;
+              continue;
+            }
+          }
+        }
+      }
+
+      return { model, jobno, esn, boxCode, raw };
+    }
+
+    function fillNewJobFormFromBarcode(parsed) {
+      if (!parsed) return;
+
+      const jobInput = document.getElementById("jobno-input");
+      const esnInput = document.getElementById("esn-input");
+      const modelSelect = document.getElementById("model-select");
+      const msoSelect = document.getElementById("mso-select");
+
+      if (parsed.jobno && jobInput) jobInput.value = parsed.jobno;
+      if (parsed.esn && esnInput) esnInput.value = parsed.esn;
+
+      if (parsed.model && modelSelect) {
+        const models = Object.keys(data);
+        const up = parsed.model.toUpperCase();
+        const matchModel = models.find(m => m.toUpperCase() === up);
+        if (matchModel) {
+          modelSelect.value = matchModel;
+          modelSelect.dispatchEvent(new Event("change"));
+          const msoKeys = Object.keys(data[matchModel].MSOs || {});
+          if (msoKeys.length === 1) {
+            msoSelect.value = msoKeys[0];
+          }
+        }
+      }
+
+      if (!parsed.model || !parsed.jobno || !parsed.esn) {
+        alert("Barcode scanned. Some fields missing. Raw: " + (parsed.raw || ""));
+      } else {
+        alert("Barcode scanned successfully!");
+      }
+    }
+
+    window.showImageInModal = showImageInModal;
+    window.removePhoto = removePhoto;
+    window.previewCapturedPhoto = previewCapturedPhoto;
+    window.removeCapturedPhoto = removeCapturedPhoto;
+  </script>
+</body>
+</html>
